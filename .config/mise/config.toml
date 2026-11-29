@@ -7,7 +7,23 @@
 "aqua:jesseduffield/lazygit" = "latest"
 "aqua:sharkdp/bat" = "latest"
 "aqua:sharkdp/fd" = "latest"
+"aqua:derailed/k9s" = "latest"
 bun = "latest"
 github-cli = "latest"
 go = "latest"
-node = "lts"
+node = "latest"
+kubectl = "latest"
+uv = "latest"
+rust = "latest"
+clang = "latest"
+ruby = "latest"
+codex = "latest"
+pnpm = "latest"
+claude = "latest"
+antigravity-cli = "latest"
+
+[settings]
+minimum_release_age = "4d"
+
+[settings.ruby]
+compile = false

@@ -10,7 +10,7 @@ plugins=(
   git
   colorize
   cp
-  github
+  gh
   golang
   docker
   zsh-completions
@@ -108,3 +108,4 @@ mkdircd() {
 }
 
 [[ -r "$HOME/.p10k.zsh" ]] && source "$HOME/.p10k.zsh"
+eval "$(~/.local/bin/mise activate zsh)"

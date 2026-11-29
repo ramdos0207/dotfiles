@@ -168,6 +168,13 @@ set_default_shell_zsh() {
   fi
 }
 
+enable_git_signing() {
+  local local_config="$1"
+
+  git config --file "$local_config" commit.gpgsign true
+  git config --file "$local_config" tag.gpgSign true
+}
+
 setup_git_gpg_key() {
   local local_config="$HOME/.gitconfig.local"
   local name="ramdos0207"
@@ -175,9 +182,15 @@ setup_git_gpg_key() {
   local identity="${name} <${email}>"
   local signing_key
 
+  if ! need_cmd gpg; then
+    printf 'gpg is required for signing. Install gnupg with your system package manager, then re-run.\n' >&2
+    return
+  fi
+
   signing_key="$(git config --file "$local_config" --get user.signingKey 2>/dev/null || true)"
   if [[ -n "$signing_key" ]]; then
     info "Git signing key is already configured"
+    enable_git_signing "$local_config"
     register_gpg_key_with_github "$signing_key"
     return
   fi
@@ -190,9 +203,22 @@ setup_git_gpg_key() {
   fi
 
   git config --file "$local_config" user.signingKey "$signing_key"
+  enable_git_signing "$local_config"
 
   info "Configured Git signing key: $signing_key"
   register_gpg_key_with_github "$signing_key"
+}
+
+ask_yes_no() {
+  local prompt="$1"
+  local answer
+
+  if ! read -r -p "$prompt [y/N] " answer; then
+    printf '\n'
+    return 1
+  fi
+
+  [[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
 }
 
 if ! need_cmd git; then
@@ -205,9 +231,9 @@ if ! need_cmd zsh; then
   exit 1
 fi
 
-if ! need_cmd gpg; then
-  printf 'gpg is required. Install gnupg with your system package manager first.\n' >&2
-  exit 1
+CONFIGURE_GPG=false
+if ask_yes_no "Configure gpg signing keys?"; then
+  CONFIGURE_GPG=true
 fi
 
 install_mise
@@ -231,7 +257,11 @@ link_file "$DOTFILES_DIR/.config/mise/config.toml" "$HOME/.config/mise/config.to
 info "Installing mise tools"
 mise install
 
-setup_git_gpg_key
+if [[ "$CONFIGURE_GPG" == true ]]; then
+  setup_git_gpg_key
+else
+  info "Skipping gpg signing setup"
+fi
 
 set_default_shell_zsh
 

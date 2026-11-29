@@ -1,2 +1,7 @@
+# install.sh で「Configure gpg signing keys?」に yes と答えると自動生成される
 [user]
 	signingKey = YOUR_GPG_KEY_ID
+[commit]
+	gpgsign = true
+[tag]
+	gpgSign = true

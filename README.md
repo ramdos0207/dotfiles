@@ -5,7 +5,7 @@
 
 ## やること
 
-1. git、zsh、curl、gnupgをインストールする
+1. git、zsh、curl、gnupg（GPG署名する場合のみ）をインストールする
 
 ```sh
 sudo apt install -y zsh git curl gnupg
@@ -28,7 +28,9 @@ git clone https://github.com/ramdos0207/dotfiles.git
 ```
 
 4. インストールスクリプトを実行し、zshを再起動する
+
 ```sh
+cd dotfiles
 ./install.sh
 exec zsh
 ```
@@ -44,15 +46,22 @@ exec zsh
 - `delta`: 見やすい `git diff`
 - `lazygit`: Git TUI
 
-5. GitHub CLIの認証を進める
+5. GPG署名を設定する（任意）
 
-`./install.sh` の途中で `gh auth login` が起動したら、ブラウザでGitHub認証を完了する。
-GPG公開鍵は認証後に自動でGitHubへ登録される。
+`./install.sh` の最初に `Configure gpg signing keys? [y/N]` と聞かれる。
+
+- `y`: GPGキーを生成（既存があれば再利用）し、`~/.gitconfig.local` に署名設定を書き込む。
+  途中で `gh auth login` が起動したらブラウザでGitHub認証を完了すると、GPG公開鍵が自動でGitHubへ登録される。
+  （`gnupg` が事前にインストールされている必要がある）
+- `N`（デフォルト）: 何も設定しない（コミットに署名しない）
+
+署名関連の設定は端末ごとに `~/.gitconfig.local`（git管理外）に置く。
 
 ## そのほかやっておくこと
 
 1. Moralerspace（などのNerd Fonts対応フォント）をインストールする
-  - https://github.com/yuru7/moralerspace/releases
+
+- https://github.com/yuru7/moralerspace/releases
 
 ## tips
 
